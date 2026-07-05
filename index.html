@@ -58,7 +58,7 @@
   <div id="skills" class="hidden">
     <button class="skill" id="skillDog"><b>義犬將軍</b><span>護航加持</span><i>0%</i></button>
     <button class="skill" id="skillYeye"><b>義民爺公</b><span>平安庇佑</span><i>0%</i></button>
-    <button class="skill" id="skillChief"><b>主委</b><span>吶喊清場</span><i>0%</i></button>
+    <button class="skill" id="skillChief"><b>主委</b><span>祈福清場</span><i>0%</i></button>
     <button class="skill" id="skillGary"><b>Gary</b><span>雲林之光</span><i>0%</i></button>
   </div>
   <div id="startScreen" class="screen">
@@ -180,7 +180,7 @@ function loseLife(){ lives--; invuln=1.2;
     else{ gameOver(); return true; } } return false; }
 function useYeye(){ if(state!=='play'||chargeYeye<100)return; lives=CONFIG.lives;invuln=1.6;chargeYeye=0;updateSkillUI();flash('義民爺公・平安庇佑！滿血');beep(300,0.25,'triangle',0.06); }
 function useDog(){ if(state!=='play'||chargeDog<100)return; lives=Math.min(CONFIG.maxLives,lives+1);chargeDog=0;updateSkillUI();flash('義犬將軍・護航加持 +1');beep(680,0.15,'triangle',0.06); }
-function useChief(){ if(state!=='play'||chargeChief<100)return; obstacles=[]; invuln=1.6; chiefWaveT=0.5; chargeChief=0; updateSkillUI(); flash('主委的吶喊！全場清空'); beep(200,0.28,'sawtooth',0.06); }
+function useChief(){ if(state!=='play'||chargeChief<100)return; obstacles=[]; invuln=1.6; chiefWaveT=0.5; chargeChief=0; updateSkillUI(); flash('主委的祈福！全場清空'); beep(200,0.28,'sawtooth',0.06); }
 function useGary(){ if(state!=='play'||chargeGary<100)return; garyT=5; chargeGary=0; updateSkillUI(); flash('Gary・雲林之光！金幣雨×2'); beep(880,0.22,'triangle',0.06); }
 function flash(x){ flashText=x;flashT=2.8; }
 function updateSkillUI(){
