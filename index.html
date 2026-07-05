@@ -198,8 +198,22 @@ let score=0,lives=CONFIG.lives,speed=CONFIG.baseSpeed,diffMul=1;
 let dist=0,obTimer=0,itemTimer=0,elapsed=0,invuln=0,groundGrace=0;
 let chargeDog=0,chargeYeye=0,chargeChief=0,chargeGary=0,garyT=0,chiefWaveT=0,blockedNow=false,flashText='',flashT=0,t=0;
 let best=+(localStorage.getItem('bcrx_best')||0),last=0;
-/* 背景圖：把廟的圖存成 bg.png 放同資料夾即會自動使用；沒有則用程式畫的廟 */
-const bgImg=new Image(); let bgReady=false; bgImg.onload=()=>{bgReady=true;draw();}; bgImg.src='bg.png';
+/* 背景圖：請把正確的廟宇背景存成 bg.png，與 index.html 放同一層。
+   v 參數用來避開 GitHub Pages / LINE / Safari 快取；換圖後請改版本號。 */
+const BG_SRC = 'bg.png?v=20260705-2';
+const bgImg = new Image();
+let bgReady = false;
+bgImg.onload = () => {
+  bgReady = true;
+  console.log('背景圖載入成功:', bgImg.src, bgImg.naturalWidth, bgImg.naturalHeight);
+  draw();
+};
+bgImg.onerror = () => {
+  bgReady = false;
+  console.error('背景圖載入失敗，請檢查 bg.png 是否存在、大小寫是否一致，或更新版本號:', bgImg.src);
+  draw();
+};
+bgImg.src = BG_SRC;
 
 /* ===== 音效 ===== */
 let actx=null;
@@ -347,9 +361,29 @@ function loop(now){ if(state!=='play')return; let dt=(now-last)/1000;last=now; i
 
 /* ===== 繪圖 ===== */
 function draw(){
-  if(bgReady){ const sg=ctx.createLinearGradient(0,0,0,H); sg.addColorStop(0,'#FCE9C7');sg.addColorStop(1,'#F3C07E'); ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
-    const dh=W*bgImg.height/bgImg.width; ctx.drawImage(bgImg,0,H-dh,W,dh); }   // 背景圖靠底、上方補天空，直向橫向都不變形
-  else { drawSky(); drawTemple(W/2,BASE-8); }
+  if(bgReady){
+    const sg=ctx.createLinearGradient(0,0,0,H);
+    sg.addColorStop(0,'#FCE9C7'); sg.addColorStop(1,'#F3C07E');
+    ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+    const dh=W*bgImg.height/bgImg.width;
+    ctx.drawImage(bgImg,0,H-dh,W,dh);
+  } else {
+    // 不再畫預設假廟，避免誤以為這就是正式背景。
+    const sg=ctx.createLinearGradient(0,0,0,H);
+    sg.addColorStop(0,'#FCE9C7'); sg.addColorStop(1,'#F3C07E');
+    ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(120,70,30,.22)';
+    ctx.beginPath(); ctx.moveTo(0,BASE-40);
+    for(let x=0;x<=W;x+=70) ctx.lineTo(x,BASE-78-Math.sin(x*0.012)*18);
+    ctx.lineTo(W,BASE+40); ctx.lineTo(0,BASE+40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#8E2A20';
+    ctx.font='bold 26px "Microsoft JhengHei",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('背景圖載入中／或載入失敗', W/2, H/2-18);
+    ctx.font='18px "Microsoft JhengHei",sans-serif';
+    ctx.fillText('請確認正確廟宇圖檔已命名為 bg.png', W/2, H/2+18);
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  }
   drawTerrain();
   for(const it of items){ const yy=it.y+Math.sin(it.g*4)*3; if(it.type==='gift')drawGift(it.x,yy,it.r); else drawCoin(it.x,yy,it.r,it.type==='big'); }
   for(const o of obstacles)if(!o.hidden)drawObstacle(o);
