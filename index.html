@@ -12,8 +12,7 @@
   :root{ --red:#A8322A; --red2:#7C221B; --gold:#E8B85A; --gold2:#F3D488; --cream:#FCEFD6; }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html,body{ height:100%; overflow:hidden; background:#241109; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; }
-  body{ display:flex; align-items:center; justify-content:center; }
-  #wrap{ position:relative; width:min(100vw, 195vh); aspect-ratio:900 / 460; margin:0 auto; }
+  #wrap{ position:fixed; inset:0; }
   canvas{ display:block; width:100%; height:100%; background:#F3C583; touch-action:none; }
   .screen{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4% 6%; color:#fff; overflow:auto; background:radial-gradient(120% 90% at 50% 20%, rgba(120,40,28,.78), rgba(40,20,12,.92)); }
   .hidden{ display:none !important; }
@@ -50,12 +49,6 @@
   @keyframes pulse{ 50%{ box-shadow:0 0 24px #e8b85a; } }
   #mute{ position:absolute; top:8px; right:8px; z-index:5; background:#0004; border:none; color:#fff; font-size:18px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
   #pauseBtn{ position:absolute; top:8px; right:52px; z-index:5; background:#0004; border:none; color:#fff; font-size:15px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
-  #rotate{ display:none; }
-  @media (orientation:portrait) and (max-width:820px){
-    #rotate{ display:flex; position:fixed; inset:0; z-index:99; align-items:center; justify-content:center; text-align:center;
-      background:radial-gradient(120% 90% at 50% 30%, #7c281c, #2a1208); color:#F3D488; font-size:26px; font-weight:bold; line-height:2; }
-    #rotate small{ font-size:15px; color:#EBD3AB; font-weight:normal; }
-  }
 </style>
 </head>
 <body>
@@ -63,7 +56,6 @@
   <canvas id="game" width="900" height="460"></canvas>
   <button id="pauseBtn" class="hidden" title="暫停">⏸</button>
   <button id="mute" title="音效">🔊</button>
-  <div id="rotate"><div>📱<br>請把手機「橫放」<br><small>橫向才能好好玩百寵繞境大挑戰 🐾</small></div></div>
   <div id="skills" class="hidden">
     <button class="skill" id="skillDog"><b>義犬將軍</b><span>護航加持</span><i>0%</i></button>
     <button class="skill" id="skillYeye"><b>義民爺公</b><span>平安庇佑</span><i>0%</i></button>
@@ -106,7 +98,7 @@ const PETS_COMMON=[{e:'🐕',n:'狗'},{e:'🐈',n:'貓'},{e:'🐦',n:'鳥'},{e:'
 const PETS_SPECIAL=[{e:'🐟',n:'魚'},{e:'🐍',n:'蛇'},{e:'🦎',n:'蜥蜴'},{e:'🐢',n:'龜'}];
 
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-const W=cv.width,H=cv.height, BASE=H-96;
+let W=900,H=460,BASE=H-96;
 const startScreen=document.getElementById('startScreen'),overScreen=document.getElementById('overScreen');
 const skillsBar=document.getElementById('skills'),elYeye=document.getElementById('skillYeye'),elDog=document.getElementById('skillDog');
 const elChief=document.getElementById('skillChief'),elGary=document.getElementById('skillGary');
@@ -160,14 +152,14 @@ document.getElementById('wrap').addEventListener('click',e=>{ const el=e.target.
 
 /* 地形 */
 function featureLevel(){ return Math.max(0,Math.min(1,(elapsed-15)/70))*0.85; }
-function initTerrain(){ terrain=[]; let x=0; while(x<W+500){ terrain.push({x,w:200,top:BASE,pit:false}); x+=200; } }
+function initTerrain(){ terrain=[]; let x=0; while(x<W+500){ terrain.push({x,w:200,hill:0,pit:false}); x+=200; } }
 function genSegment(pr,pf){ const fl=featureLevel();
-  if(fl<=0||pf){ return {x:pr,w:150+Math.random()*100,top:BASE,pit:false,feature:false}; }
+  if(fl<=0||pf){ return {x:pr,w:150+Math.random()*100,hill:0,pit:false,feature:false}; }
   const r=Math.random();
-  if(r<0.18*fl) return {x:pr,w:58+66*fl,top:BASE,pit:true,feature:true};
-  if(r<0.18*fl+0.24*fl) return {x:pr,w:130+Math.random()*80,top:BASE-(40+50*fl),pit:false,feature:true};
-  return {x:pr,w:130+Math.random()*90,top:BASE,pit:false,feature:false}; }
-function groundTopAt(px){ for(const s of terrain){ if(px>=s.x&&px<s.x+s.w) return s.pit?null:s.top; } return BASE; }
+  if(r<0.18*fl) return {x:pr,w:58+66*fl,hill:0,pit:true,feature:true};
+  if(r<0.18*fl+0.24*fl) return {x:pr,w:130+Math.random()*80,hill:(40+50*fl),pit:false,feature:true};
+  return {x:pr,w:130+Math.random()*90,hill:0,pit:false,feature:false}; }
+function groundTopAt(px){ for(const s of terrain){ if(px>=s.x&&px<s.x+s.w) return s.pit?null:(BASE-(s.hill||0)); } return BASE; }
 
 function reset(){ obstacles=[];items=[]; score=0;lives=CONFIG.lives;speed=CONFIG.baseSpeed;diffMul=1;
   dist=0;obTimer=1.1;itemTimer=0.7;elapsed=0;invuln=0;groundGrace=0;chargeDog=0;chargeYeye=0;chargeChief=0;chargeGary=0;garyT=0;chiefWaveT=0;flashT=0;
@@ -267,7 +259,9 @@ function loop(now){ if(state!=='play')return; let dt=(now-last)/1000;last=now; i
 
 /* ===== 繪圖 ===== */
 function draw(){
-  if(bgReady) ctx.drawImage(bgImg,0,0,W,H); else { drawSky(); drawTemple(W/2,BASE-8); }
+  if(bgReady){ const sg=ctx.createLinearGradient(0,0,0,H); sg.addColorStop(0,'#FCE9C7');sg.addColorStop(1,'#F3C07E'); ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+    const dh=W*bgImg.height/bgImg.width; ctx.drawImage(bgImg,0,H-dh,W,dh); }   // 背景圖靠底、上方補天空，直向橫向都不變形
+  else { drawSky(); drawTemple(W/2,BASE-8); }
   drawTerrain();
   for(const it of items){ const yy=it.y+Math.sin(it.g*4)*3; if(it.type==='gift')drawGift(it.x,yy,it.r); else drawCoin(it.x,yy,it.r,it.type==='big'); }
   for(const o of obstacles)if(!o.hidden)drawObstacle(o);
@@ -304,11 +298,12 @@ function drawTerrain(){ for(const s of terrain){
       ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
       for(let x=s.x;x<s.x+s.w;x+=22){ ctx.beginPath();ctx.moveTo(x,wy+7+Math.sin((x+t*120)*0.05)*2);ctx.lineTo(x+12,wy+7+Math.sin((x+12+t*120)*0.05)*2);ctx.stroke(); }
     } else { // 深咖啡土 + 草皮
-      const dg=ctx.createLinearGradient(0,s.top,0,H); dg.addColorStop(0,'#6B4326');dg.addColorStop(1,'#432815');
-      ctx.fillStyle=dg;ctx.fillRect(s.x,s.top+12,s.w,H-s.top);
-      ctx.fillStyle='#6F9A3C';ctx.fillRect(s.x,s.top+2,s.w,12);       // 草皮亮
-      ctx.fillStyle='#57812E';ctx.fillRect(s.x,s.top+12,s.w,4);       // 草皮暗
-      ctx.fillStyle='rgba(255,220,160,.18)'; for(let x=s.x+((-dist)%28+28)%28;x<s.x+s.w;x+=28){ ctx.beginPath();ctx.arc(x,s.top+40,2,0,7);ctx.fill(); }
+      const tp=BASE-(s.hill||0);
+      const dg=ctx.createLinearGradient(0,tp,0,H); dg.addColorStop(0,'#6B4326');dg.addColorStop(1,'#432815');
+      ctx.fillStyle=dg;ctx.fillRect(s.x,tp+12,s.w,H-tp);
+      ctx.fillStyle='#6F9A3C';ctx.fillRect(s.x,tp+2,s.w,12);       // 草皮亮
+      ctx.fillStyle='#57812E';ctx.fillRect(s.x,tp+12,s.w,4);       // 草皮暗
+      ctx.fillStyle='rgba(255,220,160,.18)'; for(let x=s.x+((-dist)%28+28)%28;x<s.x+s.w;x+=28){ ctx.beginPath();ctx.arc(x,tp+40,2,0,7);ctx.fill(); }
     } } }
 /* 障礙物：全部用畫的（不透明、清楚） */
 function drawObstacle(o){ const x=o.x, gy=o.gy;
@@ -388,7 +383,13 @@ document.getElementById('pauseBtn').onclick=togglePause;
 document.getElementById('resumeBtn').onclick=togglePause;
 document.getElementById('quitBtn').onclick=()=>startGame();
 
-initTerrain(); draw();
+/* 自適應：畫面填滿視窗，寬固定900、高依比例變化 → 直向橫向都能玩 */
+function resize(){ const vw=window.innerWidth||900, vh=window.innerHeight||460;
+  W=900; H=Math.round(900*vh/vw); if(H<380)H=380; if(H>2800)H=2800;
+  cv.width=W; cv.height=H; BASE=H-96; if(state!=='play')draw(); }
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,250));
+resize(); initTerrain(); draw();
 </script>
 </body>
 </html>
