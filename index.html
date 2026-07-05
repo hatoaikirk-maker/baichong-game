@@ -199,21 +199,52 @@ let dist=0,obTimer=0,itemTimer=0,elapsed=0,invuln=0,groundGrace=0;
 let chargeDog=0,chargeYeye=0,chargeChief=0,chargeGary=0,garyT=0,chiefWaveT=0,blockedNow=false,flashText='',flashT=0,t=0;
 let best=+(localStorage.getItem('bcrx_best')||0),last=0;
 /* 背景圖：請把正確的廟宇背景存成 bg.png，與 index.html 放同一層。
-   v 參數用來避開 GitHub Pages / LINE / Safari 快取；換圖後請改版本號。 */
-const BG_SRC = 'bg.png?v=20260705-2';
-const bgImg = new Image();
+   手機 Safari / LINE 內建瀏覽器很容易吃到舊快取，所以這裡會自動加 cb 版本號，
+   並依序嘗試同層路徑、GitHub Pages 絕對路徑、GitHub raw 路徑。 */
+const BG_VERSION = '20260705-4';
+const BG_URLS = [
+  './bg.png?v=' + BG_VERSION,
+  'bg.png?v=' + BG_VERSION,
+  'https://hatoaikirk-maker.github.io/baichong-game/bg.png?v=' + BG_VERSION,
+  'https://raw.githubusercontent.com/hatoaikirk-maker/baichong-game/main/bg.png?v=' + BG_VERSION
+];
+let bgImg = new Image();
 let bgReady = false;
-bgImg.onload = () => {
-  bgReady = true;
-  console.log('背景圖載入成功:', bgImg.src, bgImg.naturalWidth, bgImg.naturalHeight);
-  draw();
-};
-bgImg.onerror = () => {
-  bgReady = false;
-  console.error('背景圖載入失敗，請檢查 bg.png 是否存在、大小寫是否一致，或更新版本號:', bgImg.src);
-  draw();
-};
-bgImg.src = BG_SRC;
+let bgFailed = false;
+let bgLoading = true;
+let bgCurrentUrl = '';
+function loadBackground(i = 0){
+  bgLoading = true;
+  bgFailed = false;
+  const img = new Image();
+  img.decoding = 'async';
+  img.crossOrigin = 'anonymous';
+  const baseUrl = BG_URLS[i];
+  const url = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'cb=' + Date.now();
+  bgCurrentUrl = url;
+  img.onload = () => {
+    bgImg = img;
+    bgReady = true;
+    bgFailed = false;
+    bgLoading = false;
+    console.log('背景圖載入成功:', url, img.naturalWidth, img.naturalHeight);
+    draw();
+  };
+  img.onerror = () => {
+    console.warn('背景圖載入失敗，嘗試下一個路徑:', url);
+    if(i + 1 < BG_URLS.length){
+      loadBackground(i + 1);
+    }else{
+      bgReady = false;
+      bgFailed = true;
+      bgLoading = false;
+      console.error('所有背景圖路徑都載入失敗，請檢查 bg.png 是否存在、大小寫是否一致。');
+      draw();
+    }
+  };
+  img.src = url;
+}
+loadBackground();
 
 /* ===== 音效 ===== */
 let actx=null;
@@ -379,9 +410,11 @@ function draw(){
     ctx.fillStyle='#8E2A20';
     ctx.font='bold 26px "Microsoft JhengHei",sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText('背景圖載入中／或載入失敗', W/2, H/2-18);
+    ctx.fillText(bgLoading ? '背景圖載入中' : '背景圖載入失敗', W/2, H/2-24);
     ctx.font='18px "Microsoft JhengHei",sans-serif';
-    ctx.fillText('請確認正確廟宇圖檔已命名為 bg.png', W/2, H/2+18);
+    ctx.fillText('請確認正確廟宇圖檔已命名為 bg.png', W/2, H/2+12);
+    ctx.font='12px monospace';
+    ctx.fillText((bgCurrentUrl || '').slice(0,90), W/2, H/2+42);
     ctx.textAlign='left'; ctx.textBaseline='alphabetic';
   }
   drawTerrain();
