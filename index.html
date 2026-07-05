@@ -9,57 +9,141 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.jpg">
 <style>
-  :root{ --red:#A8322A; --red2:#7C221B; --gold:#E8B85A; --gold2:#F3D488; --cream:#FCEFD6; }
+  :root{
+    --red:#A8322A; --red2:#7C221B; --gold:#E8B85A; --gold2:#F3D488; --cream:#FCEFD6;
+    --app-height:100dvh; --stage-ratio:1.9565217391;
+  }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body{ height:100%; overflow:hidden; background:#241109; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; }
-  #wrap{ position:fixed; inset:0; }
+  html,body{
+    width:100%; height:100%; overflow:hidden; background:#241109;
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+    overscroll-behavior:none;
+  }
+  body{ position:fixed; inset:0; touch-action:manipulation; }
+  #app{
+    position:fixed; inset:0; width:100vw; height:var(--app-height);
+    display:flex; justify-content:center; align-items:center;
+    padding:
+      env(safe-area-inset-top)
+      env(safe-area-inset-right)
+      env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    background:#241109; overflow:hidden;
+  }
+  #wrap{
+    position:relative;
+    width:min(100%, calc(var(--app-height) * var(--stage-ratio)));
+    max-height:100%;
+    aspect-ratio:900 / 460;
+    overflow:hidden;
+    background:#F3C583;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 18px 50px rgba(0,0,0,.35);
+  }
   canvas{ display:block; width:100%; height:100%; background:#F3C583; touch-action:none; }
-  .screen{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4% 6%; color:#fff; overflow:auto; background:radial-gradient(120% 90% at 50% 20%, rgba(120,40,28,.78), rgba(40,20,12,.92)); }
+  .screen{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:18px 28px; color:#fff; overflow:auto;
+    background:radial-gradient(120% 90% at 50% 20%, rgba(120,40,28,.72), rgba(40,20,12,.90));
+    z-index:40;
+  }
+  .screen > *{ flex-shrink:0; }
   .hidden{ display:none !important; }
-  .logo{ font-size:clamp(12px,3.2vw,17px); letter-spacing:3px; color:var(--gold); margin-bottom:6px; }
-  h1{ font-size:clamp(26px,7vw,50px); line-height:1.05; text-shadow:0 2px 0 var(--red2),0 0 22px rgba(232,184,90,.5); }
-  .sub{ font-size:clamp(13px,3.6vw,19px); margin:12px 0 4px; color:var(--gold2); font-weight:bold; }
-  .sell{ font-size:clamp(12px,3.2vw,15px); background:rgba(255,255,255,.12); border:1px solid rgba(232,184,90,.55); border-radius:12px; padding:9px 14px; margin:10px auto 4px; max-width:440px; line-height:1.6; }
-  .tip{ font-size:clamp(11px,2.8vw,13.5px); color:#EBD3AB; line-height:1.7; margin:8px 0 12px; }
+  .logo{ font-size:clamp(11px,2.2vmin,16px); letter-spacing:3px; color:var(--gold); margin-bottom:5px; }
+  h1{ font-size:clamp(24px,5.7vmin,46px); line-height:1.05; text-shadow:0 2px 0 var(--red2),0 0 22px rgba(232,184,90,.5); }
+  .sub{ font-size:clamp(13px,2.8vmin,19px); margin:9px 0 4px; color:var(--gold2); font-weight:bold; }
+  .sell{ font-size:clamp(12px,2.2vmin,15px); background:rgba(255,255,255,.12); border:1px solid rgba(232,184,90,.55); border-radius:12px; padding:8px 14px; margin:8px auto 4px; max-width:520px; line-height:1.55; }
+  .tip{ font-size:clamp(11px,2vmin,13px); color:#EBD3AB; line-height:1.55; margin:6px 0 10px; }
   .kbd{ background:#fff2; border:1px solid #fff4; border-radius:6px; padding:1px 8px; }
-  .petgroup{ margin:4px 0; } .petlabel{ font-size:12px; color:var(--gold2); margin:8px 0 4px; letter-spacing:1px; }
-  .pets{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:470px; }
-  .pet{ font-size:clamp(24px,6.5vw,34px); background:rgba(255,255,255,.1); border:2px solid transparent; border-radius:14px; padding:4px 9px; cursor:pointer; transition:.12s; }
+  .petgroup{ margin:2px 0; }
+  .petlabel{ font-size:12px; color:var(--gold2); margin:6px 0 4px; letter-spacing:1px; }
+  .pets{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:470px; }
+  .pet{ font-size:clamp(22px,5.4vmin,32px); background:rgba(255,255,255,.1); border:2px solid transparent; border-radius:14px; padding:3px 9px; cursor:pointer; transition:.12s; min-width:50px; }
   .pet.on{ border-color:var(--gold); background:rgba(255,255,255,.2); transform:translateY(-2px); }
-  .pet small{ display:block; font-size:10px; color:#EBD3AB; }
-  .btn{ font-family:inherit; font-weight:bold; font-size:clamp(15px,4.2vw,21px); color:#fff; background:linear-gradient(#CF4232,var(--red2)); border:none; border-radius:999px; padding:13px 32px; cursor:pointer; box-shadow:0 4px 0 #5e190f; }
+  .pet small{ display:block; font-size:10px; color:#EBD3AB; line-height:1.1; }
+  .btn{ font-family:inherit; font-weight:bold; font-size:clamp(14px,2.8vmin,20px); color:#fff; background:linear-gradient(#CF4232,var(--red2)); border:none; border-radius:999px; padding:11px 28px; cursor:pointer; box-shadow:0 4px 0 #5e190f; white-space:nowrap; }
   .btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #5e190f; }
   .btn.gold{ background:linear-gradient(var(--gold2),#D99A2B); box-shadow:0 4px 0 #93670f; color:#4a2f08; }
-  .btn.sm{ font-size:clamp(12px,3.4vw,15px); padding:9px 18px; box-shadow:0 3px 0 #5e190f; }
+  .btn.sm{ font-size:clamp(12px,2.2vmin,15px); padding:8px 17px; box-shadow:0 3px 0 #5e190f; }
   .btn.gold.sm{ box-shadow:0 3px 0 #93670f; }
-  .row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
-  .score-big{ font-size:clamp(30px,9vw,56px); color:var(--gold); font-weight:bold; text-shadow:0 0 20px rgba(232,184,90,.5); }
-  .msg{ font-size:clamp(12px,3.2vw,15px); color:var(--cream); margin:8px 0; line-height:1.55; max-width:520px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .score-big{ font-size:clamp(34px,9vmin,64px); color:var(--gold); font-weight:bold; text-shadow:0 0 20px rgba(232,184,90,.5); line-height:1; }
+  .msg{ font-size:clamp(13px,2.5vmin,17px); color:var(--cream); margin:7px 0; line-height:1.55; max-width:560px; }
+  .result-card{
+    width:min(92%,560px); max-height:88%; overflow:auto;
+    background:rgba(64,30,15,.72); border:1px solid rgba(232,184,90,.42);
+    border-radius:24px; padding:20px 18px 18px; text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.14);
+    -webkit-overflow-scrolling:touch;
+  }
+  .result-card .row{ margin-top:9px; }
   .namerow{ display:flex; gap:8px; justify-content:center; margin:12px 0 4px; }
   .namerow input{ font-family:inherit; font-size:16px; padding:9px 12px; border-radius:10px; border:none; width:150px; text-align:center; }
   .boardtitle{ font-size:13px; color:var(--gold2); margin-top:10px; letter-spacing:1px; }
   .board{ list-style:none; width:100%; max-width:340px; margin:4px auto 0; font-size:14px; }
   .board li{ display:flex; justify-content:space-between; padding:4px 10px; border-radius:8px; }
   .board li:nth-child(odd){ background:#ffffff14; } .board li b{ color:var(--gold); }
-  #skills{ position:absolute; left:0; right:0; bottom:2%; display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:0 6px; z-index:4; }
-  .skill{ display:flex; align-items:center; gap:5px; font-family:inherit; color:#5B3A22; border:1.5px solid rgba(110,74,38,.35); border-radius:12px; background:rgba(242,229,201,.94); padding:5px 10px; cursor:pointer; box-shadow:0 2px 6px rgba(60,30,10,.25); line-height:1.05; }
-  .skill b{ font-size:12px; } .skill span{ font-size:9px; color:#96754A; } .skill i{ font-style:normal; font-size:11px; font-weight:bold; color:#C08A1E; margin-left:1px; }
-  .skill.ready{ border-color:var(--gold); background:linear-gradient(#FBE6B0,#F0CE7E); box-shadow:0 0 18px #e8b85a; animation:pulse .9s infinite; }
-  @keyframes pulse{ 50%{ box-shadow:0 0 24px #e8b85a; } }
-  #mute{ position:absolute; top:8px; right:8px; z-index:5; background:#0004; border:none; color:#fff; font-size:18px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
-  #pauseBtn{ position:absolute; top:8px; right:52px; z-index:5; background:#0004; border:none; color:#fff; font-size:15px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
+  #skills{
+    position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+    width:min(86%,700px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px; padding:0; z-index:20;
+  }
+  .skill{
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    min-height:34px; font-family:inherit; color:#5B3A22;
+    border:1.5px solid rgba(110,74,38,.35); border-radius:999px;
+    background:rgba(242,229,201,.94); padding:5px 8px; cursor:pointer;
+    box-shadow:0 2px 6px rgba(60,30,10,.25); line-height:1.05; white-space:nowrap;
+  }
+  .skill b{ font-size:clamp(11px,1.7vmin,14px); } .skill span{ font-size:clamp(9px,1.35vmin,11px); color:#96754A; } .skill i{ font-style:normal; font-size:clamp(10px,1.45vmin,12px); font-weight:bold; color:#C08A1E; margin-left:1px; }
+  .skill.ready{ border-color:var(--gold); background:linear-gradient(#FBE6B0,#F0CE7E); box-shadow:0 0 14px #e8b85a; animation:pulse .9s infinite; }
+  @keyframes pulse{ 50%{ box-shadow:0 0 20px #e8b85a; } }
+  #mute,#pauseBtn{
+    position:absolute; top:8px; z-index:30; background:rgba(0,0,0,.35); border:none; color:#fff;
+    font-size:clamp(15px,3.4vmin,18px); width:clamp(32px,6vmin,38px); height:clamp(32px,6vmin,38px);
+    border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(2px);
+  }
+  #mute{ right:8px; }
+  #pauseBtn{ right:52px; }
+  #rotateHint{ display:none; }
+  body.portrait-mode #rotateHint{
+    position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:28px; color:#fff; background:rgba(24,10,5,.88); z-index:999;
+    font-size:20px; line-height:1.6; letter-spacing:.5px;
+  }
+  body.portrait-mode #rotateHint::before{ content:'📱↔️'; font-size:46px; display:block; margin-bottom:12px; }
+  @media (orientation:landscape) and (max-height:500px){
+    #wrap{ width:min(100%, calc(var(--app-height) * var(--stage-ratio))); }
+    .screen{ padding:10px 18px; }
+    h1{ font-size:clamp(22px,5.2vmin,36px); }
+    .sell{ line-height:1.42; padding:6px 12px; margin-top:6px; }
+    .tip{ margin:4px 0 6px; }
+    .petlabel{ margin:4px 0 3px; }
+    .pets{ gap:5px; }
+    .pet{ padding:2px 7px; min-width:44px; }
+    .result-card{ max-height:84%; padding:13px 15px; border-radius:18px; }
+    .result-card .msg{ font-size:13px; line-height:1.42; margin:5px 0; }
+    .score-big{ font-size:42px; }
+    #skills{ width:min(78%,650px); bottom:7px; gap:5px; }
+    .skill{ min-height:30px; padding:4px 7px; }
+  }
+  @media (max-width:620px){
+    #skills{ grid-template-columns:repeat(2,minmax(0,1fr)); width:min(92%,480px); }
+    .skill{ min-height:36px; }
+  }
 </style>
 </head>
 <body>
+<div id="app">
 <div id="wrap">
   <canvas id="game" width="900" height="460"></canvas>
   <button id="pauseBtn" class="hidden" title="暫停">⏸</button>
   <button id="mute" title="音效">🔊</button>
   <div id="skills" class="hidden">
-    <button class="skill" id="skillDog"><b>義犬將軍</b><span>護航加持</span><i>0%</i></button>
-    <button class="skill" id="skillYeye"><b>義民爺公</b><span>平安庇佑</span><i>0%</i></button>
-    <button class="skill" id="skillChief"><b>主委</b><span>祈福清場</span><i>0%</i></button>
-    <button class="skill" id="skillGary"><b>Gary</b><span>雲林之光</span><i>0%</i></button>
+    <button class="skill" id="skillDog"><b>義犬將軍</b><span>護航</span><i>0%</i></button>
+    <button class="skill" id="skillYeye"><b>義民爺公</b><span>庇佑</span><i>0%</i></button>
+    <button class="skill" id="skillChief"><b>主委</b><span>清場</span><i>0%</i></button>
+    <button class="skill" id="skillGary"><b>Gary</b><span>加持</span><i>0%</i></button>
   </div>
   <div id="startScreen" class="screen">
     <div class="logo">北港義民廟 × 柴語錄</div>
@@ -74,19 +158,24 @@
     <div class="row"><button class="btn" id="startBtn">開始挑戰</button><button class="btn gold sm" id="learnBtn">了解真實百寵繞境</button></div>
   </div>
   <div id="overScreen" class="screen hidden">
-    <div class="logo">挑戰完成</div><div class="sub">你的分數</div>
-    <div class="score-big" id="finalScore">0</div>
-    <div class="msg" id="bestScore" style="color:#F3D488;font-weight:bold">最佳分數：0</div>
-    <div class="msg">🎇 鞭炮好可怕！還好真實的「百寵繞境」，我們堅持<b>不放鞭炮</b>，讓毛孩安心走完全程 🐾</div>
-    <div class="msg" style="margin-top:6px">支持募資方案，即可參加<b>嘖嘖募資限定活動</b>，和毛孩一起走進北港義民廟。</div>
-    <div class="row"><button class="btn gold" id="ctaBtn">我要帶毛孩參加百寵繞境</button></div>
-    <div class="row"><button class="btn sm" id="againBtn">再玩一次</button><button class="btn sm" id="shareBtn">分享挑戰</button></div>
+    <div class="result-card">
+      <div class="logo">挑戰完成</div>
+      <div class="sub">你的分數</div>
+      <div class="score-big" id="finalScore">0</div>
+      <div class="msg" id="bestScore" style="color:#F3D488;font-weight:bold">最佳分數：0</div>
+      <div class="msg">真實的「百寵繞境」堅持<b>不放鞭炮</b>，讓毛孩安心走完全程 🐾</div>
+      <div class="msg">支持募資方案，即可參加<b>嘖嘖募資限定活動</b>，和毛孩一起走進北港義民廟。</div>
+      <div class="row"><button class="btn gold" id="ctaBtn">我要帶毛孩參加百寵繞境</button></div>
+      <div class="row"><button class="btn sm" id="againBtn">再玩一次</button><button class="btn sm" id="shareBtn">分享挑戰</button></div>
+    </div>
   </div>
   <div id="pauseScreen" class="screen hidden">
     <h1>⏸ 暫停中</h1>
     <div class="row"><button class="btn" id="resumeBtn">繼續挑戰</button><button class="btn sm" id="quitBtn">重新開始</button></div>
   </div>
 </div>
+</div>
+<div id="rotateHint">請將手機橫放，遊戲體驗更完整</div>
 
 <script>
 /* 《百寵繞境大挑戰》v5：畫的金幣/障礙、跑步動畫、深土草皮、每30秒+10%難度、障礙種類漸增、可愛BGM */
@@ -180,7 +269,7 @@ function loseLife(){ lives--; invuln=1.2;
     else{ gameOver(); return true; } } return false; }
 function useYeye(){ if(state!=='play'||chargeYeye<100)return; lives=CONFIG.lives;invuln=1.6;chargeYeye=0;updateSkillUI();flash('義民爺公・平安庇佑！滿血');beep(300,0.25,'triangle',0.06); }
 function useDog(){ if(state!=='play'||chargeDog<100)return; lives=Math.min(CONFIG.maxLives,lives+1);chargeDog=0;updateSkillUI();flash('義犬將軍・護航加持 +1');beep(680,0.15,'triangle',0.06); }
-function useChief(){ if(state!=='play'||chargeChief<100)return; obstacles=[]; invuln=1.6; chiefWaveT=0.5; chargeChief=0; updateSkillUI(); flash('主委的祈福！全場清空'); beep(200,0.28,'sawtooth',0.06); }
+function useChief(){ if(state!=='play'||chargeChief<100)return; obstacles=[]; invuln=1.6; chiefWaveT=0.5; chargeChief=0; updateSkillUI(); flash('主委的吶喊！全場清空'); beep(200,0.28,'sawtooth',0.06); }
 function useGary(){ if(state!=='play'||chargeGary<100)return; garyT=5; chargeGary=0; updateSkillUI(); flash('Gary・雲林之光！金幣雨×2'); beep(880,0.22,'triangle',0.06); }
 function flash(x){ flashText=x;flashT=2.8; }
 function updateSkillUI(){
@@ -358,8 +447,10 @@ function drawTemple(cx,by){ ctx.save();
 function drawHUD(){ roundRect(14,12,150,34,17,'rgba(60,25,15,.55)'); drawCoin(34,29,10,false);
   ctx.fillStyle='#FCEFD6';ctx.font='bold 22px "Microsoft JhengHei",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String(score),52,30);
   const hearts='❤'.repeat(Math.max(0,lives))+'🤍'.repeat(Math.max(0,CONFIG.maxLives-Math.max(0,lives)));
-  ctx.font='20px serif';const hw=ctx.measureText(hearts).width+24; roundRect(W-hw-14,12,hw,34,17,'rgba(60,25,15,.55)');
-  ctx.textAlign='right';ctx.fillStyle='#FCEFD6';ctx.fillText(hearts,W-24,30);ctx.textAlign='left'; }
+  ctx.font='20px serif';const hw=ctx.measureText(hearts).width+24;
+  const controlPad=112; // 預留右上角暫停/音效按鈕空間，避免蓋住愛心
+  roundRect(W-hw-controlPad-14,12,hw,34,17,'rgba(60,25,15,.55)');
+  ctx.textAlign='right';ctx.fillStyle='#FCEFD6';ctx.fillText(hearts,W-controlPad-24,30);ctx.textAlign='left'; }
 function rrect(x,y,w,h,r,fill){ ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill(); }
 function roundRect(x,y,w,h,r,fill){ rrect(x,y,w,h,r,fill); }
 
@@ -382,13 +473,26 @@ document.getElementById('pauseBtn').onclick=togglePause;
 document.getElementById('resumeBtn').onclick=togglePause;
 document.getElementById('quitBtn').onclick=()=>startGame();
 
-/* 自適應：畫面填滿視窗，寬固定900、高依比例變化 → 直向橫向都能玩 */
-function resize(){ const vw=window.innerWidth||900, vh=window.innerHeight||460;
-  W=900; H=Math.round(900*vh/vw); if(H<380)H=380; if(H>2800)H=2800;
-  cv.width=W; cv.height=H; BASE=H-96; if(state!=='play')draw(); }
-window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',()=>setTimeout(resize,250));
-resize(); initTerrain(); draw();
+/* 手機版穩定視口：不用 100vh，不再依瀏覽器高寬改變遊戲邏輯高度 */
+function setAppHeight(){
+  document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
+}
+function checkOrientation(){
+  const isPhoneLike = Math.min(window.innerWidth, window.innerHeight) < 760;
+  const isPortrait = window.innerHeight > window.innerWidth;
+  document.body.classList.toggle('portrait-mode', isPhoneLike && isPortrait);
+}
+function resize(){
+  W=900; H=460; BASE=H-96;
+  cv.width=W; cv.height=H;
+  if(state!=='play')draw();
+}
+function handleViewportChange(){
+  setAppHeight(); checkOrientation(); resize();
+}
+window.addEventListener('resize',handleViewportChange);
+window.addEventListener('orientationchange',()=>setTimeout(handleViewportChange,250));
+setAppHeight(); checkOrientation(); resize(); initTerrain(); draw();
 </script>
 </body>
 </html>
